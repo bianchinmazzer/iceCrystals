@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Inter', sans-serif;
+  --font-gothic: 'UnifrakturMaguntia', cursive;
+
+  /* Paleta Ice — plateados y azules helados */
+  --color-ice-50: #f0f9ff;
+  --color-ice-100: #e0f2fe;
+  --color-ice-200: #bae6fd;
+  --color-ice-300: #7dd3fc;
+  --color-ice-silver: #c7d2e0;
+  --color-base: #05070e;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    /* Ya no es negro puro: base azul-noche muy oscura */
+    background-color: #05070e;
+    color: #e8edf5;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
+  }
+
+  /* Resplandor ambiental helado, fijo detrás de todo el contenido */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -8%, rgba(125, 211, 252, 0.10), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 100% 0%, rgba(56, 189, 248, 0.07), transparent 55%),
+      radial-gradient(ellipse 60% 50% at 0% 100%, rgba(186, 230, 253, 0.05), transparent 55%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-gothic { font-family: 'UnifrakturMaguntia', cursive; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #05070e; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#3a4a63, #1b2435);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(#5a7299, #2a3650); }
+
+/* Gradient SOLO para el título hero principal */
+.ice-gradient {
+  background: linear-gradient(160deg, #ffffff 0%, #bae6fd 45%, #7dd3fc 75%, #ffffff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Panel de vidrio helado reutilizable */
+.ice-panel {
+  background: linear-gradient(160deg, rgba(125, 211, 252, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.12);
+}
+
+/* Borde y resplandor sutil al pasar el mouse */
+.ice-hover {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.ice-hover:hover {
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.15), 0 8px 30px -12px rgba(56, 189, 248, 0.35);
+}
+
+/* Línea divisoria con degradado plateado-azul */
+.ice-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(125, 211, 252, 0.3), transparent);
 }
