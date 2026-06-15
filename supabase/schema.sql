@@ -2,6 +2,15 @@
 -- ICE CRYSTALS — Supabase Schema
 -- ================================
 
+-- Categories table
+CREATE TABLE IF NOT EXISTS categories (
+  id          uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  name        text NOT NULL,
+  slug        text UNIQUE NOT NULL,
+  image       text,
+  created_at  timestamptz DEFAULT now()
+);
+
 -- Products table
 CREATE TABLE IF NOT EXISTS products (
   id          uuid DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -12,6 +21,7 @@ CREATE TABLE IF NOT EXISTS products (
   images      text[] DEFAULT '{}',
   stock       integer DEFAULT 0,
   category    text DEFAULT 'cadenas',
+  category_id uuid REFERENCES categories(id) ON DELETE SET NULL,
   active      boolean DEFAULT true,
   featured    boolean DEFAULT false,
   created_at  timestamptz DEFAULT now()
@@ -32,8 +42,19 @@ CREATE TABLE IF NOT EXISTS orders (
 -- Row Level Security
 -- ================================
 
-ALTER TABLE products ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+
+-- Categories: anyone can read
+CREATE POLICY "Public read categories"
+  ON categories FOR SELECT
+  USING (true);
+
+-- Categories: authenticated users (admin) can do everything
+CREATE POLICY "Admin full access categories"
+  ON categories FOR ALL
+  USING (auth.role() = 'authenticated');
 
 -- Products: anyone can read active products
 CREATE POLICY "Public read active products"

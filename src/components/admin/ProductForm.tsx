@@ -1,17 +1,19 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import { uploadImage } from "@/lib/upload";
 import { slugify } from "@/lib/formatters";
-import type { Product } from "@/types";
+import type { Product, Category } from "@/types";
 
 interface Props {
   product?: Product;
+  initialCategoryId?: string;
 }
 
-export function ProductForm({ product }: Props) {
+export function ProductForm({ product, initialCategoryId }: Props) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isEditing = !!product;
@@ -20,7 +22,8 @@ export function ProductForm({ product }: Props) {
   const [description, setDescription] = useState(product?.description ?? "");
   const [price, setPrice] = useState(product?.price?.toString() ?? "");
   const [stock, setStock] = useState(product?.stock?.toString() ?? "0");
-  const [category, setCategory] = useState(product?.category ?? "cadenas");
+  const [categoryId, setCategoryId] = useState(product?.category_id ?? initialCategoryId ?? "");
+  const [categories, setCategories] = useState<Category[]>([]);
   const [active, setActive] = useState(product?.active ?? true);
   const [featured, setFeatured] = useState(product?.featured ?? false);
   const [images, setImages] = useState<string[]>(product?.images ?? []);
@@ -28,28 +31,30 @@ export function ProductForm({ product }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from("categories")
+      .select("*")
+      .order("name")
+      .then(({ data }) => setCategories((data as Category[]) ?? []));
+  }, []);
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     setUploading(true);
-    const supabase = createClient();
+    setError(null);
     const newUrls: string[] = [];
 
     for (const file of Array.from(files)) {
-      const ext = file.name.split(".").pop();
-      const path = `products/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error: uploadError } = await supabase.storage
-        .from("product-images")
-        .upload(path, file, { upsert: false });
-
-      if (uploadError) {
-        setError(`Error al subir ${file.name}`);
-        continue;
+      try {
+        const url = await uploadImage(file, "products");
+        newUrls.push(url);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : `Error al subir ${file.name}`);
       }
-
-      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-      newUrls.push(data.publicUrl);
     }
 
     setImages((prev) => [...prev, ...newUrls]);
@@ -68,6 +73,7 @@ export function ProductForm({ product }: Props) {
 
     const supabase = createClient();
     const slug = slugify(name);
+    const selectedCategory = categories.find((c) => c.id === categoryId);
 
     const payload = {
       name,
@@ -75,7 +81,8 @@ export function ProductForm({ product }: Props) {
       description: description || null,
       price: parseFloat(price),
       stock: parseInt(stock),
-      category,
+      category_id: categoryId || null,
+      category: selectedCategory?.slug ?? "",
       active,
       featured,
       images,
@@ -162,17 +169,27 @@ export function ProductForm({ product }: Props) {
       {/* Category */}
       <div className="space-y-1.5">
         <label className="text-xs tracking-widest uppercase text-white/40">Categoría</label>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="w-full bg-[#0a0a0a] border border-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:border-sky-400/50 transition-colors"
-        >
-          <option value="cadenas">Cadenas</option>
-          <option value="colgantes">Colgantes</option>
-          <option value="pulseras">Pulseras</option>
-          <option value="anillos">Anillos</option>
-          <option value="accesorios">Accesorios</option>
-        </select>
+        {categories.length === 0 ? (
+          <p className="text-xs text-white/30">
+            No hay categorías.{" "}
+            <a href="/admin/categorias" className="text-sky-400 hover:text-sky-300">
+              Creá una primero →
+            </a>
+          </p>
+        ) : (
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            className="w-full bg-[#0a0a0a] border border-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:border-sky-400/50 transition-colors"
+          >
+            <option value="">Sin categoría</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Images */}

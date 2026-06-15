@@ -19,13 +19,14 @@ export default async function ProductPage({ params }: Props) {
 
   const { data: product } = await supabase
     .from("products")
-    .select("*")
+    .select("*, categories(name, slug)")
     .eq("slug", slug)
     .eq("active", true)
     .single();
 
   if (!product) notFound();
-  const p = product as Product;
+  const p = product as Product & { categories: { name: string; slug: string } | null };
+  const categoryName = p.categories?.name ?? p.category;
 
   return (
     <>
@@ -70,7 +71,7 @@ export default async function ProductPage({ params }: Props) {
               {/* Categoría + nombre */}
               <div className="space-y-3">
                 <p className="text-[11px] font-medium tracking-[0.3em] uppercase" style={{ color: "rgba(255,255,255,0.35)" }}>
-                  {p.category}
+                  {categoryName}
                 </p>
                 <h1 className="text-3xl md:text-4xl font-light tracking-wide text-white leading-tight">
                   {p.name}

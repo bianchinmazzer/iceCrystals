@@ -29,6 +29,9 @@ export function AdminNav() {
           <Link href="/admin" className="text-xs tracking-widest uppercase text-white/50 hover:text-white transition-colors">
             Productos
           </Link>
+          <Link href="/admin/categorias" className="text-xs tracking-widest uppercase text-white/50 hover:text-white transition-colors">
+            Categorías
+          </Link>
           <Link href="/admin/pedidos" className="text-xs tracking-widest uppercase text-white/50 hover:text-white transition-colors">
             Pedidos
           </Link>

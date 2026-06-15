@@ -1,3 +1,11 @@
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  image: string | null;
+  created_at: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -7,6 +15,7 @@ export interface Product {
   images: string[];
   stock: number;
   category: string;
+  category_id: string | null;
   active: boolean;
   featured: boolean;
   created_at: string;

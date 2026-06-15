@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard } from "@/components/ProductCard";
+import { CategoryCard } from "@/components/CategoryCard";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import type { Product } from "@/types";
+import type { Product, Category } from "@/types";
 
 export const revalidate = 60;
 
@@ -16,6 +17,12 @@ export default async function HomePage() {
     .eq("featured", true)
     .order("created_at", { ascending: false })
     .limit(4);
+
+  const { data: categoriesData } = await supabase
+    .from("categories")
+    .select("*")
+    .order("name");
+  const categories = (categoriesData as Category[]) ?? [];
 
   return (
     <>
@@ -80,6 +87,32 @@ export default async function HomePage() {
             <div className="h-10 w-px" style={{ background: "linear-gradient(to bottom, transparent, rgba(255,255,255,0.18))" }} />
           </div>
         </section>
+
+        {/* ── CATEGORÍAS ── */}
+        {categories.length > 0 && (
+          <section className="max-w-7xl mx-auto px-6 py-24">
+            <div className="flex items-end justify-between mb-12">
+              <div>
+                <p className="text-[11px] font-medium tracking-[0.3em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>
+                  Explorá por estilo
+                </p>
+                <h2 className="text-2xl md:text-3xl font-light tracking-wide">Categorías</h2>
+              </div>
+              <Link
+                href="/tienda"
+                className="text-[11px] font-medium tracking-[0.2em] uppercase hidden sm:flex items-center gap-2 transition-colors hover:text-white"
+                style={{ color: "rgba(255,255,255,0.35)" }}
+              >
+                Ver todo →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {categories.map((category) => (
+                <CategoryCard key={category.id} category={category} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ── DESTACADOS ── */}
         {featured && featured.length > 0 && (
